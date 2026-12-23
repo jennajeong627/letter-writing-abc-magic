@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 84" preserveAspectRatio="none">
+  <!-- Fairy top-bar Complete button background (12/11 asset): golden pill, orange rim, darker lip. Text stays live HTML. -->
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffe066"/><stop offset="1" stop-color="#ffc93c"/></linearGradient>
+  </defs>
+  <rect x="4" y="10" width="292" height="70" rx="35" fill="#c98418"/>
+  <rect x="4" y="4" width="292" height="70" rx="35" fill="url(#gold)" stroke="#e8a32a" stroke-width="4"/>
+  <path d="M40 9.5H260" stroke="#fffbe0" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</svg>

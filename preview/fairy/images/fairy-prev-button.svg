@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Fairy previous (◀) button (12/11 asset): round sky-blue jelly button with a blue chevron, same palette as fairy-back-button.svg -->
+  <defs>
+    <radialGradient id="jelly" cx="42%" cy="30%" r="75%"><stop stop-color="#f7fcff"/><stop offset=".55" stop-color="#d7edfc"/><stop offset="1" stop-color="#a9d4f5"/></radialGradient>
+    <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <circle cx="50" cy="53" r="44" fill="#6fa9dc"/>
+  <circle cx="50" cy="49" r="44" fill="url(#jelly)" stroke="#8cc3ec" stroke-width="3.5"/>
+  <ellipse cx="45" cy="23" rx="24" ry="9" fill="url(#gloss)"/>
+  <path d="M56 32L39 49L56 66" fill="none" stroke="#2f6fd0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.5)" opacity=".25"/>
+  <path d="M56 32L39 49L56 66" fill="none" stroke="#3d7fe0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

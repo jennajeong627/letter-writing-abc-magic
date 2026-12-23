@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Fairy reset (다시하기) button, 12/18 v3: same sky-blue jelly circle as fairy-next-button.svg with a two-arrow
+       "repeat" cycle (two clockwise arcs, each with its own arrow head) so it reads as "again", not "back / close". -->
+  <defs>
+    <radialGradient id="jelly" cx="42%" cy="30%" r="75%"><stop stop-color="#f7fcff"/><stop offset=".55" stop-color="#d7edfc"/><stop offset="1" stop-color="#a9d4f5"/></radialGradient>
+    <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <g id="glyph">
+      <path d="M32.8 42.0A19 19 0 0 1 62.7 35.9" fill="none" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M70.9 43.2L68.7 29.2L56.7 42.6Z" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M67.2 58.0A19 19 0 0 1 37.3 64.1" fill="none" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M29.1 56.8L31.3 70.8L43.3 57.4Z" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <circle cx="50" cy="53" r="44" fill="#6fa9dc"/>
+  <circle cx="50" cy="49" r="44" fill="url(#jelly)" stroke="#8cc3ec" stroke-width="3.5"/>
+  <ellipse cx="45" cy="23" rx="24" ry="9" fill="url(#gloss)"/>
+  <use href="#glyph" transform="translate(0 0.5)" fill="#2f6fd0" stroke="#2f6fd0" opacity=".25"/>
+  <use href="#glyph" transform="translate(0 -1)" fill="#3d7fe0" stroke="#3d7fe0"/>
+</svg>

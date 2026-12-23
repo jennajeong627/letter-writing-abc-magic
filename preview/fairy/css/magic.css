@@ -1,0 +1,97 @@
+﻿.writing-magic{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.writing-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.writing-markers .number{fill:#243b75;font-weight:800}
+#lesson .ink{stroke:url(#magic-ink)}
+#lesson .track{stroke:url(#track-surface)}
+#lesson .tabs,#lesson .tool,#lessons-panel,#alphabet-panel{z-index:3}
+#lesson .tabs{background:linear-gradient(#f7fdff,#d8edfc);box-shadow:inset 0 1px 0 #fff,0 3px 6px #4274a23b}
+#lesson .tabs button[aria-pressed=true],#lesson #lessons-tab[aria-expanded=true]{background:linear-gradient(#63a5d8,#3273aa);box-shadow:inset 0 1px 0 #c8ebff8c,0 2px 3px #3a5f8c40}
+#lesson .tool:active:not(:disabled){translate:0 2px}
+#lesson .fairy{z-index:2}
+#lesson .fairy-cast-pose{left:-.35%}
+#lesson .wand-effect{z-index:2}
+main #lesson{background:radial-gradient(ellipse at 54% 60%,#fff5d5 0%,transparent 66%),linear-gradient(155deg,#8dcfed 0%,#d7eef1 48%,#ffe0d0 100%)}
+#lesson .fairy:not(.fairy-cast-pose){left:.15%}
+#lesson .tabs{background:linear-gradient(#fffdf6,#e4eef4);box-shadow:inset 0 1px 0 #fff,0 3px 6px #3d65812e}
+#cover{overflow:hidden}
+#cover .intro-cloud-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cover .intro-cloud-drift{animation:intro-drift-left 4.8s ease-in-out infinite alternate;animation-delay:-1.1s}
+#cover .intro-cloud-drift.slow{animation-name:intro-drift-right;animation-duration:6.2s;animation-direction:alternate-reverse;animation-delay:-.8s}
+#cover .intro-cloud-drift.low{animation-name:intro-drift-low;animation-duration:7.4s;animation-delay:-3.2s}
+@keyframes intro-drift-left{0%{transform:translate(-15px,2px)}52%{transform:translate(5px,-5px)}100%{transform:translate(25px,1px)}}
+@keyframes intro-drift-right{0%{transform:translate(-5px,-2px)}55%{transform:translate(10px,4px)}100%{transform:translate(24px,-1px)}}
+@keyframes intro-drift-low{0%{transform:translate(-4px,3px)}55%{transform:translate(8px,-4px)}100%{transform:translate(21px,1px)}}
+@media(prefers-reduced-motion:reduce){#cover .intro-cloud-drift{animation:none}}
+#cover .intro-star-patch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to right,transparent 76.8%,black 78.4%),linear-gradient(to bottom,transparent 59%,black 63%,black 97%,transparent 100%);mask-composite:intersect}
+#cover #start{left:39.5%;top:88.3%;width:21%;height:9.8%;border:0;background:transparent;color:transparent}
+#cover #start:hover{box-shadow:inset 0 0 0 3px #fff6b8a6}
+#cover #start:active{background:#93601425}
+
+/* Keep fairy and star clear of letters and within the screen. 12/11: both a little bigger on request. */
+#lesson .fairy:not(.fairy-cast-pose){width:12.6%;left:0.3%;bottom:6.2%}
+#lesson .fairy.fairy-cast-pose{width:12.6%;left:0.6%;bottom:6.2%}
+#lesson .tool.star{width:5.2%;right:0.6%;bottom:6%}
+
+
+/* 12/11: top-bar buttons drawn from their own assets (fairy-back-button.svg, fairy-complete-button.svg).
+   Sizes keep the previous look: 4u tall + .32u lip. The Complete text stays live HTML. */
+#lesson #topbar .tb-back,#lesson #topbar .tb-done{border:0;box-shadow:none;border-radius:0;overflow:visible;
+  height:calc(var(--u)*4.32);background-position:center;background-size:100% 100%;background-repeat:no-repeat;background-color:transparent}
+#lesson #topbar .tb-back{width:calc(var(--u)*7.4);background-image:url("../images/fairy-back-button.svg")}
+#lesson #topbar .tb-back::after,#lesson #topbar .tb-back svg{display:none}
+#lesson #topbar .tb-done{width:calc(var(--u)*15.4);padding:0 0 calc(var(--u)*.32);background-image:url("../images/fairy-complete-button.svg")}
+
+/* 12/11 layout tuning (same rules as Bakery): ? and ??the same distance from the board edge (7% = 34px),
+   letters + dotted lines centred between them (alphabet.js centre +73, lines x220~1060), demo hotspots moved with the letters,
+   Lessons/ABC moved down off the board edge and right-aligned with the tool column; the count badge follows the tabs. */
+#lesson .tool.prev{left:7%;right:auto;width:6.5%;top:42%}
+#lesson .hotspot{margin-left:5.7%}
+#lesson .tabs{right:7%;top:9.5%}
+#lesson #lessons-panel,#lesson #alphabet-panel{right:7%}
+#lesson .hotspot{z-index:1}  /* shifted demo hotspots stay under the ??/ tool buttons */
+
+/* 12/11: letters + dotted lines 20 SVG px lower (alphabet.js mapY, index.html lines 120/318/582);
+   Lessons/ABC sit between the board edge and the top line so they never cross it. */
+#lesson .hotspot{margin-top:1.5625%}
+#lesson .tabs{top:7.6%}
+#lesson #lessons-panel,#lesson #alphabet-panel{top:13.5%}
+/* ? ??drawn from their own assets (fairy-prev-button.svg, fairy-next-button.svg) */
+#lesson .tool.prev,#lesson .tool.play{border:0;box-shadow:none;font-size:0;color:transparent;transform:none;
+  background:transparent center / 100% 100% no-repeat;filter:drop-shadow(0 3px 4px #41678830)}
+#lesson .tool.prev{background-image:url("../images/fairy-prev-button.svg")}
+#lesson .tool.play{background-image:url("../images/fairy-next-button.svg")}
+
+/* 12/11 student tablet (same rules as Bakery): only the board and Complete. Complete sits under the board's right edge,
+   drawn from fairy-complete-button.svg (same as the teacher top bar). The board already leaves room below, so no scaling. */
+#lesson.student{
+  --u:min(1vw,1.6vh)}
+#lesson.student .tool.reset{display:none!important}
+#lesson.student .complete-btn.show{display:grid!important;place-items:center}
+#lesson.student .complete-btn{right:5%;bottom:3.2%;width:calc(var(--u)*17);height:auto;aspect-ratio:300/84;padding:0 0 calc(var(--u)*.35);
+  border:0;border-radius:0;box-shadow:none;background:transparent center / 100% 100% no-repeat;opacity:1;filter:none;
+  font:800 calc(var(--u)*1.95)/1 Arial,sans-serif;letter-spacing:.04em}
+#lesson.student .complete-btn:disabled{opacity:.55;filter:saturate(.75);box-shadow:none;cursor:default}
+#lesson.student .complete-btn:active:not(:disabled){translate:0 2px}
+#lesson.student .complete-btn,#lesson.student .complete-btn:disabled{background-image:url("../images/fairy-complete-button.svg");color:#234579}
+
+/* Keep Lessons / ABC menus attached to their toggle row. */
+#lesson:not(.student) .tabs{gap:clamp(6px,.7vw,10px)}
+#lesson:not(.student) #lessons-panel,#lesson:not(.student) #alphabet-panel{top:12%;right:7%}
+
+/* Keep Lessons and ABC lists on the same Fairy sky palette. */
+#lesson:not(.student) #lessons-panel,#lesson:not(.student) #alphabet-panel{background:#f5fbff;border-color:#9fc9e6}
+#lesson:not(.student) .nav-item,#lesson:not(.student) .nav-item span{color:#254b70}
+#lesson:not(.student) .nav-item:hover{background:#e4f2fc}
+#lesson:not(.student) .nav-item[aria-selected=true],#lesson:not(.student) #alphabet-panel .nav-item[aria-selected=true]{background:#327ab4;color:#fff}
+#lesson:not(.student) .nav-item[aria-selected=true] span{color:#fff}
+#lesson:not(.student) .nav-list::-webkit-scrollbar-track{background:#eaf5fd}
+#lesson:not(.student) .nav-list::-webkit-scrollbar-thumb{background:#8bbde0}
+
+/* Book frame: leave space below the tabs and keep the tools inside its border. */
+#lesson:not(.student) #lessons-panel,#lesson:not(.student) #alphabet-panel{top:15%}
+#lesson:not(.student) .tool.pencil,#lesson:not(.student) .tool.play,#lesson:not(.student) .tool.reset{right:7.8%}
+#lesson:not(.student) .tool.prev{left:7.8%}
+#lesson:not(.student) .tool.pencil{top:20.5%}
+#lesson:not(.student) .tool.play,#lesson:not(.student) .tool.prev{top:38.5%}
+#lesson:not(.student) .tool.reset{top:63%}
+
