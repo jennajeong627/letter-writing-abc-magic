@@ -76,7 +76,7 @@
     });
     abcPanel.replaceChildren(list);
     const top=list.children[Math.max(0,index-(ROWS-1))];
-    list.scrollTop=top.getBoundingClientRect().top-list.firstChild.getBoundingClientRect().top;
+    list.scrollTop=(top.getBoundingClientRect().top-list.firstChild.getBoundingClientRect().top)/(window.ABC_FIT||1);
   }
 
   // Tabs: switching only changes the list; the active tab decides how ◀▶ move.
