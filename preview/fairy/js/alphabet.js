@@ -21,8 +21,8 @@ let index=0,mode='demo',paths=[],upperCount=0,current=0,drag=null,animations=[],
 const dashAnims=new Map();   // path -> its demo fill animation (kept after the demo so the letter stays painted, 12/21)
 // Wrong-touch shake (#9): 0.2s left-right
 document.head.insertAdjacentHTML('beforeend','<style>#lesson svg,#lesson .writing-markers{user-select:none;-webkit-user-select:none}</style>');
-// 12/21 feedback 2: paint is see-through while a stroke is being written (the dashes show), solid when the stroke is done,
-// and a deeper blue when the whole letter is done - then its numbers, arrows and start dots go away.
+// 12/21 feedback 2 (fixed 12/24): paint stays see-through (the dashes show) until the whole letter is done, also between strokes,
+// then solid and a deeper blue - and its numbers, arrows and start dots go away.
 const INK_DRAWING=.6;   // see-through paint: while writing and after each stroke, until the letter is complete
 document.head.insertAdjacentHTML('beforeend','<style>#lesson .ink.ink-complete{stroke:url(#magic-ink-deep)}#lesson .case-done{visibility:hidden!important}</style>');
 function caseOf(p){return paths.indexOf(p)<upperCount?'u':'l';}
@@ -136,7 +136,7 @@ function demonstrate(lower){
  const lead=matchMedia('(prefers-reduced-motion: reduce)').matches?0:writingMagic.LEAD;   // the pen starts the moment the fairy's spell lands on the first start dot (12/24)
  let t=lead;const plan=selected.map(p=>{const len=p.getTotalLength(),dur=len<1?DEMO_DOT:Math.round(len/DEMO_SPEED*1000),at=t;t+=dur+DEMO_GAP;return {p,at,dur,dot:len<1};});
  const end=plan.length?plan[plan.length-1].at+plan[plan.length-1].dur:lead;
-  plan.forEach(({p,at,dur})=>{const a=p.animate([{strokeDashoffset:1,opacity:INK_DRAWING},{strokeDashoffset:0,opacity:INK_DRAWING}],{duration:dur,delay:at});animations.push(a);dashAnims.set(p,a);a.finished.then(()=>{if(dashAnims.get(p)===a){p.style.strokeDashoffset=0;p.style.opacity=1;markDone(p,true);}},()=>{});});
+  plan.forEach(({p,at,dur})=>{const a=p.animate([{strokeDashoffset:1,opacity:INK_DRAWING},{strokeDashoffset:0,opacity:INK_DRAWING}],{duration:dur,delay:at});animations.push(a);dashAnims.set(p,a);a.finished.then(()=>{if(dashAnims.get(p)===a){p.style.strokeDashoffset=0;p.style.opacity=INK_DRAWING;markDone(p,true);}},()=>{});});
  // 12/24: the magic only at the very beginning, on the first start dot; the fairy then goes back to her standing pose
  writingMagic.start(selected);
  timer=setTimeout(()=>lesson.classList.remove('casting'),lead?writingMagic.END:0);
@@ -155,7 +155,7 @@ pencil.onclick=()=>setMode(mode==='trace'?'demo':'trace');
 document.querySelector('.upper').onclick=()=>demonstrate(false);document.querySelector('.lower').onclick=()=>demonstrate(true);
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function finishStroke(p){hideCursor();p.style.opacity=1;p.style.strokeDashoffset=0;markDone(p,true);current++;drag=null;
+function finishStroke(p){hideCursor();p.style.opacity=INK_DRAWING;p.style.strokeDashoffset=0;markDone(p,true);current++;drag=null;
  const isU=paths.indexOf(p)<upperCount;if(isU)nextU++;else nextL++;
  // Sounds (#8, #10): stroke done "띵"; uppercase or lowercase finished -> complete chime + letter sound.
  SND.pencil(false);SND.ding();
