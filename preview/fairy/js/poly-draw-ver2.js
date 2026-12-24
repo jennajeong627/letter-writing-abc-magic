@@ -360,6 +360,13 @@
   if(c==='e'&&st[0].secs.length>1){const A=st[0].secs[0],B=st[0].secs[1],x1=B.pts[0][0],y0=A.pts[0][1];
    B.pts[0]=[x1,y0+A.w/2-B.w/2];while(B.pts.length>2&&B.pts[1][1]>B.pts[0][1]-1)B.pts.splice(1,1);
    A.pts=[A.pts[0],[x1,y0]];st.corner={x:x1,y:y0};st[0].corner=1;}
+  // (12/24 user) m: where the pen turns straight back at a stem's foot the browser leaves a hair line across the one path; a
+  // short piece of the same stem laid over it (just inside the edge) closes it
+  if(c==='m')st.forEach(s=>{s.backs=[];for(let k=1;k<s.Q.length-1;k++){const [x,y]=s.Q[k],p=s.Q[k-1],n=s.Q[k+1],ax=p[0]-x,ay=p[1]-y,bx=n[0]-x,by=n[1]-y,l=Math.hypot(ax,ay),m=Math.hypot(bx,by);
+   if(l>1&&m>1&&(ax*bx+ay*by)/(l*m)>.99)s.backs.push({a:s.cum[k],pts:[[x+ax/l*30,y+ay/l*30],[x,y]]});}});
+  // (12/24 user) R: the same kind of line where the bar turns down into the leg - the leg's first bit laid over it
+  if(c==='R')st.forEach(s=>{if(s.dot)return;s.backs=[];for(let k=1;k<s.Q.length-1;k++){const [x,y]=s.Q[k],p=s.Q[k-1],n=s.Q[k+1],ax=x-p[0],ay=y-p[1],bx=n[0]-x,by=n[1]-y,l=Math.hypot(ax,ay),m=Math.hypot(bx,by),d=(ax*bx+ay*by)/(l*m||1);
+   if(l>1&&m>40&&d<.8&&d>-.9)s.backs.push({a:s.cum[k]+40,pts:[[x,y],[x+bx/m*40,y+by/m*40]]});}});
   return geoCache[c]=st;
  }
  const dOfQ=Q=>Q.map((q,k)=>`${k?'L':'M'}${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join('');
@@ -370,7 +377,8 @@
    if(s.dot){const c=add('circle',{cx:s.dot[0],cy:s.dot[1],r:(s.r+pad).toFixed(2),style:'stroke:none'},g);return {g,dot:c};}
    const secs=s.secs.map(q=>{const p=add('path',{d:dOfQ(q.pts),style:`fill:none;stroke-width:${(q.w+pad*2).toFixed(2)};stroke-linecap:round;stroke-linejoin:round`},g);return {p,a:q.a,len:p.getTotalLength(),r:q.w/2+pad};});
    const ca=s.ringArc?add('path',{d:dOfQ(s.ringArc),style:`fill:none;stroke-width:${(s.secs[0].w+pad*2).toFixed(2)};stroke-linecap:round;stroke-linejoin:round`},g):null;
-   return {g,secs,L:s.L,flat:s.flat,ca,caA:s.ringA||0,caR:s.secs[0].w/2};});
+   const backs=(s.backs||[]).map(v=>({a:v.a,p:add('path',{d:dOfQ(v.pts),style:`fill:none;stroke-width:${(s.secs[0].w+pad*2-2).toFixed(2)};stroke-linecap:round`},g)}));
+   return {g,secs,backs,L:s.L,flat:s.flat,ca,caA:s.ringA||0,caR:s.secs[0].w/2};});
  }
  // the paint: the pen's round tip reaches just to the progress point (nothing ahead of it, no spikes where the line turns);
  // a stroke starting on a part written later grows from its start line (nothing behind the start); a finished stroke is whole
@@ -405,6 +413,7 @@
      const D=Math.min(q.len,rev-q.r);
      if(p<=0||rev<=0||(k>0&&D<0)){show(e,false);return;}
      show(e,true);e.style.strokeDasharray=`${Math.max(.01,D).toFixed(2)} 100000`;e.style.strokeDashoffset='0';});
+    pt.backs.forEach(v=>{show(v.p,full||(p>0&&a-pt.secs[0].a-pt.secs[0].r>=v.a));v.p.style.stroke=col;});
     if(pt.c0&&full)show(pt.c0,false);if(pt.ca){show(pt.ca,full||(p>0&&a>pt.caA+pt.caR));pt.ca.style.stroke=col;}});
    // finished strokes on top: where a later stroke crosses one already done, the done one keeps its deep colour
    const o=done.map(Number).join('');if(o!==order){order=o;parts.forEach((pt,i)=>{if(!done[i])root.appendChild(pt.g);});parts.forEach((pt,i)=>{if(done[i])root.appendChild(pt.g);});}}};
