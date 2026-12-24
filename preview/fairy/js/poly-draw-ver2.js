@@ -27,7 +27,7 @@
    if(cmd==='H'){cx=+t;k++;}else if(cmd==='V'){cy=+t;k++;}else{cx=+t;cy=+tk[k+1];k+=2;}
    o.push((o.length&&o[o.length-1]!=='Z'?'L':'M')+mv(cx,cy).toFixed(1)+' '+cy.toFixed(1));}
   P.f.d=o.join('');P.f.st[1].p='-31,-440 325,-440';P.f.wide=1;}
- // 12/24 (user pictures): A's bar on the middle writing line; F and E: the middle bar as long as the top one (E's foot too).
+ // 12/24 (user pictures): A's bar on the middle writing line; E's foot as long as its top bar. The middle bars of E and F: about 2/3 of the top bar, both alike (12/24, user's chart picture).
  // The outline points of each bar go with it (they are what the badges and the stroke ends are measured on)
  if(P.A&&!P.A.v2){P.A.st[2].p='241,-440 587,-440';P.A.v2=1;
   for(const [a,b] of [['567.6 -314','537.4 -379'],['258.4 -314','288.6 -379'],['315.8 -438','345.7 -503'],['510.5 -438','480.7 -503']])P.A.d=P.A.d.replace(a,b);}
@@ -36,8 +36,8 @@
    if(cmd==='H'){cx=+t;k++;}else if(cmd==='V'){cy=+t;k++;}else{cx=+t;cy=+tk[k+1];k+=2;}
    const nx=cx>x1&&cy>-513&&cy<-366?cx+dx:cx;o.push((o.length&&o[o.length-1]!=='Z'?'L':'M')+nx.toFixed(1)+' '+cy.toFixed(1));}
   P[c].d=o.join('');P[c].v2=1;}
- if(P.F&&!P.F.v2){widenBar('F',152);P.F.st[2].p='89,-439 508,-439';}
- if(P.E&&!P.E.v2){widenBar('E',94);P.E.st[2].p='89,-439 510,-439';P.E.st[3].p='89,-68 510,-68';}
+ if(P.F&&!P.F.v2){widenBar('F',16);P.F.st[2].p='89,-439 372,-439';}
+ if(P.E&&!P.E.v2){widenBar('E',-44);P.E.st[2].p='89,-439 372,-439';P.E.st[3].p='89,-68 510,-68';}
  // 12/24 P (user picture): the loop as two straight bars and one true round - the chart's points had a small step where the
  // bar turns into the round, which showed as a dent on the thick stroke
  if(P.P&&!P.P.v2){const o=[];for(let x=89;x<325;x+=30)o.push(`${x},-810`);for(let k=0;k<=24;k++){const t=-Math.PI/2+Math.PI*k/24;o.push(`${(330+192*Math.cos(t)).toFixed(1)},${(-625+185*Math.sin(t)).toFixed(1)}`);}for(let x=300;x>95;x-=30)o.push(`${x},-440`);o.push('89,-440');P.P.st[1].p=o.join(' ');P.P.v2=1;}
@@ -811,7 +811,8 @@
   // lines that end straight (stems) keep their end; a curve that ends beside one steps back (a: the bowl before the stem)
   const bend=x=>{const p0=at(x.i,x.b-90),p1=at(x.i,x.b-45),p2=at(x.i,x.b);const d=Math.atan2(p2.y-p1.y,p2.x-p1.x)-Math.atan2(p1.y-p0.y,p1.x-p0.x);return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));};
   const others=x=>shown.filter(y=>y!==x&&!('Kk'.includes(curChar)&&y.i===x.i)).flatMap(y=>smp[y.i].filter(r=>r.t>=y.a&&r.t<=y.b)).concat(smp.flatMap((S,j)=>shown.some(y=>y.i===j)?[]:S));
-  shown.slice().sort((x,y)=>bend(x)-bend(y)).forEach(x=>{let t=x.b-1;const O=others(x);
+  shown.slice().sort((x,y)=>bend(x)-bend(y)).forEach(x=>{let t=x.b-1;const O=others(x);if(curChar==='E'&&x.i===0)while(t>x.a+60&&dots.some(d=>!d.strokes.includes(paths.indexOf(ink[0]))&&Math.hypot(d.x-at(0,t).x,d.y-at(0,t).y)<24))t-=1;   // (12/24 user: E 1's arrow stands clear of the start dot of 4)
+   
    const bad=g=>g.pts.some(q=>heads.some(h=>h.pts.some(r=>Math.hypot(r.x-q.x,r.y-q.y)<22))||O.some(r=>Math.hypot(r.x-q.x,r.y-q.y)<14));
    // R: the loop's way back along the middle runs right up to the stem with no head there (it turns back into the leg)
    const nextSame=shown.find(y=>y!==x&&y.i===x.i&&y.a>x.b-1);
