@@ -14,7 +14,7 @@
 (function(){
   const ROSTER=['Emma','James','Olivia','Noah','Sophia','Daniel','Emily','Lucas','Chloe','Oliver']; // #14 sample names
   const q=new URLSearchParams(location.search);
-  const isStudent=q.get('view')==='student';
+  const isStudent=(window.ABC_VIEW||q.get('view'))==='student';   // (12/24: the student page sets ABC_VIEW itself)
   const me=q.get('student')||ROSTER[0];
   let channel=null;
   try{channel=new BroadcastChannel('abc-magic-class');}catch(e){}
@@ -66,7 +66,7 @@
       if(!active||done.disabled)return;
       const r={student:me,letter:active.letter,lesson:active.lesson,upperErrors:ABC_ERRORS.upper,lowerErrors:ABC_ERRORS.lower,at:new Date().toISOString()};
       saveResult(r);send({type:'complete',...r});SND.done&&SND.done();
-      done.disabled=true;done.textContent='Complete ✓';active=null;
+      done.disabled=true;active=null;   // label stays "Complete" (12/24: no check mark)
     };
     if(channel)channel.onmessage=({data:m})=>{
       if(m.to&&m.to!==me)return;

@@ -5,7 +5,7 @@
 // (what happens after Yes is not decided).
 // The learning content is scaled down slightly to make room for the bar.
 (function(){
-  if(new URLSearchParams(location.search).get('view')==='student')return;   // teacher screen only
+  if((window.ABC_VIEW||new URLSearchParams(location.search).get('view'))==='student')return;   // teacher screen only
   const lesson=document.querySelector('#lesson');if(!lesson)return;
 
   const BAR=8.5;      // bar height in % of the stage height
