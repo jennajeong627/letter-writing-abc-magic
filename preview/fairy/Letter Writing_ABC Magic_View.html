@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Letter Writing_ABC Magic</title>
+<!-- 12/24: teacher and student screens in one link. Both pages stay open, so the teacher's star reaches the student tab. #student opens on the student tab; ?letter=a goes to both. -->
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;overflow:hidden;background:#e7ebfa}
+nav{flex:none;display:flex;justify-content:center;gap:8px;padding:6px 8px}
+nav button{height:38px;min-width:132px;padding:0 20px;border:2px solid #9ed4ee;border-radius:999px;background:#fff;color:#24376b;font:700 16px/1 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:#2f7fd6;border-color:#2f7fd6;color:#fff}
+nav button:focus-visible{outline:3px solid #24498a;outline-offset:2px}
+.views{position:relative;flex:1;min-height:0}
+/* the hidden page keeps its size (visibility, not display), so it is already fitted when shown */
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
+</style>
+<nav role="tablist" aria-label="화면 선택"><button type="button" role="tab" id="tab-teacher" aria-controls="teacher">교사 화면</button><button type="button" role="tab" id="tab-student" aria-controls="student">학생 화면</button></nav>
+<div class="views"><iframe id="teacher" title="교사 화면" allow="autoplay"></iframe><iframe id="student" title="학생 화면" allow="autoplay"></iframe></div>
+<script>(function(){
+const PAGE={teacher:'Letter%20Writing_ABC%20Magic.html',student:'Letter%20Writing_ABC%20Magic_Student.html'};
+const $=id=>document.getElementById(id);let now=location.hash==='#student'?'student':'teacher';
+// only the page on screen makes sound (sound.js listens for abcShow)
+const tell=k=>$(k).contentWindow.postMessage({abcShow:k===now},'*');
+function show(k){now=k;for(const n in PAGE){const on=n===k;$(n).classList.toggle('on',on);$('tab-'+n).setAttribute('aria-selected',on);tell(n);}
+  try{history.replaceState(null,'',k==='student'?'#student':location.pathname+location.search);}catch(e){}}
+for(const n in PAGE){$(n).onload=()=>tell(n);$(n).src=PAGE[n]+location.search;$('tab-'+n).onclick=()=>show(n);}
+show(now);
+})();</script></html>

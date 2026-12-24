@@ -13,6 +13,7 @@
   const bgm=new Audio(encodeURI('../../\uC74C\uC6D0/\uD6A8\uACFC\uC74C/bg music.mp3'));
   bgm.loop=true;bgm.preload='auto';bgm.volume=.22;
   let bgmStarted=false;
+  let away=false;   // (12/24) true while the other tab of Letter Writing_ABC Magic_View.html is shown: this page stays silent
 
   let ctx=null;
   function ac(){
@@ -24,14 +25,14 @@
   let muted=false;
   try{muted=localStorage.getItem('abc-magic-muted')==='1';}catch(e){}
   function tone(freq,dur=.18,type='sine',vol=.25,when=0,slide=0){
-    const a=ac();if(!a)return;const t=a.currentTime+when;
+    if(away)return;const a=ac();if(!a)return;const t=a.currentTime+when;
     const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);
     if(slide)o.frequency.exponentialRampToValueAtTime(freq*slide,t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05);
   }
-  function playOnce(a){try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
-  function playBgm(){if(muted||!bgmStarted)return;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
+  function playOnce(a){if(away)return;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+  function playBgm(){if(away||muted||!bgmStarted)return;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
 
   window.SND={
     unlock:ac,
@@ -48,7 +49,7 @@
     star(){[1568,1318,1047,784].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.07));tone(523,.4,'sine',.15,.3);},
     // Pencil sound. speed=null: demo (steady speed/volume, #7); speed>=0: tracing (faster = louder & higher, #8)
     pencil(on,speed=null){
-      if(!on){pencil.pause();return;}
+      if(!on||away){pencil.pause();return;}
       if(speed==null){pencil.volume=.55;pencil.playbackRate=1;}
       else{pencil.volume=Math.min(1,.25+speed*.5);pencil.playbackRate=Math.min(1.6,.85+speed*.45);}
       if(pencil.paused){const p=pencil.play();if(p&&p.catch)p.catch(()=>{});}
@@ -61,4 +62,6 @@
     setMuted(v){muted=!!v;try{localStorage.setItem('abc-magic-muted',muted?'1':'0');}catch(e){}
       if(muted)bgm.pause();else playBgm();},
   };
+  addEventListener('message',e=>{if(e.source!==parent||!e.data||typeof e.data.abcShow!=='boolean')return;
+    away=!e.data.abcShow;if(away){bgm.pause();pencil.pause();for(const L in letter)letter[L].pause();}else playBgm();});
 })();
