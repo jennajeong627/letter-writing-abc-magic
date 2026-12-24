@@ -909,14 +909,26 @@
   if(curChar==='f'){const bar=shown.find(x=>x.i===1),stem=shown.filter(x=>x.i===0).pop();
    if(bar&&stem&&bar.runs&&stem.runs){const near=(x,y)=>{let bt=null,bd=1e9;for(let t=x.a;t<=x.end;t+=1){const q=at(x.i,t);const dd=Math.hypot(q.x-y.x,q.y-y.y);if(dd<bd){bd=dd;bt=t;}}return [bt,bd];};
     let best=null;for(let t=stem.a;t<=stem.end;t+=2){const q=at(0,t);const [tb,dd]=near(bar,q);if(!best||dd<best[2])best=[t,tb,dd];}
-    if(best&&best[2]<4){relay2(stem,[stem.badgeT,best[0]].filter(v=>v!=null));relay2(bar,[bar.badgeT,best[1]].filter(v=>v!=null));
+    if(best&&best[2]<4){stem.fixT=[best[0]];relay2(stem,[stem.badgeT,best[0]].filter(v=>v!=null));relay2(bar,[bar.badgeT,best[1]].filter(v=>v!=null));
      const g0=bar.els[0]&&bar.els[0].el.parentNode;if(g0)g0.querySelectorAll('.num2:not([data-case]),.num2t:not([data-case])').forEach(e=>g0.appendChild(e));}}}
   // 12/24 A, E, F: where another stroke's dot sits on the first stroke, that stroke's dashes are laid evenly from its badge to
   // the dot and none lies half under it
   if('AEF'.includes(curChar)){const x=shown.find(v=>v.i===0),own=paths.indexOf(ink[0]);if(x&&x.badgeT!=null&&x.runs){const ts=[];
     dots.forEach(d=>{if(d.strokes.includes(own))return;let bt=null,bd=8;for(let t=x.a;t<x.end-14;t+=1){const q=at(0,t),dd=Math.hypot(q.x-d.x,q.y-d.y);if(dd<bd){bd=dd;bt=t;}}if(bt!=null)ts.push(bt);});
-    if(ts.length){relay2(x,[x.badgeT,...ts]);x.els=x.els.filter(o=>{if(ts.some(t=>Math.abs(o.c-t)<4)){o.el.remove();return false;}return true;});
+    if(ts.length){x.fixT=ts;relay2(x,[x.badgeT,...ts]);x.els=x.els.filter(o=>{if(ts.some(t=>Math.abs(o.c-t)<4)){o.el.remove();return false;}return true;});
      const g0=x.els[0]&&x.els[0].el.parentNode;if(g0)g0.querySelectorAll('.arrow2:not([data-case]),.num2:not([data-case]),.num2t:not([data-case])').forEach(e=>g0.appendChild(e));}}}
+  // 12/24 (user picture): every arrow is one piece - a dash runs right into the head. Where the last dash stopped short of the
+  // tip (A 3, E 1, F 1, f 1, s, x, Y 2) the dashes after the last fixed place (badge, crossing, another dot) are spread again
+  shown.forEach(x=>{if(!x.head||!x.els||!x.els.length)return;const tip=x.head.tip;
+   if(x.els.some(o=>{const q=o.seg[o.seg.length-1];return Math.hypot(q.x-tip.x,q.y-tip.y)<4;}))return;
+   let an=Math.max(x.badgeT!=null?x.badgeT:x.a,...(x.fixT||[]));
+   if(x.crossAt!=null)an=x.crossAt-14;   // (stroke 2 of x leaves a gap at the crossing: its next dash starts 9 past it)
+   else if(curChar==='x'){let bt=null,bd=1e9;x.els.forEach(o=>{const q=at(x.i,o.c);smp[1].forEach(r=>{const d=Math.hypot(r.x-q.x,r.y-q.y);if(d<bd){bd=d;bt=o.c;}});});if(bt!=null&&bt>an)an=bt;}
+   const P=an+9,S=x.end-P;let n=Math.max(1,Math.round(S/32));if(n>1&&S/n<26)n--;const g=Math.min(20,Math.max(11,S/n*14/32)),d=S/n-g;
+   x.els=x.els.filter(o=>{if(o.c>an+1){o.el.remove();return false;}return true;});
+   for(let m=0;m<n;m++){const c0=P+m*(d+g)+g,c1=m===n-1?x.end:c0+d,seg=[];for(let v=c0;v<c1;v+=3)seg.push(at(x.i,v));seg.push(at(x.i,c1));
+    const el=add('path',{class:'guide2',d:seg.map((q,k)=>`${k?'L':'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('')});el.style.strokeDasharray='none';x.els.push({c:(c0+c1)/2,el,seg});}
+   const g0=x.els[0].el.parentNode;g0.querySelectorAll('.arrow2:not([data-case]),.num2:not([data-case]),.num2t:not([data-case])').forEach(e=>g0.appendChild(e));});
   dotBadges.forEach(b=>{add('circle',{class:'num2',cx:b.x,cy:b.y,r:18});add('text',{x:b.x,y:b.y+7.5,class:'number num2t'}).textContent=b.i+1;});
   dots.forEach(d=>add('circle',{class:'start-dot',cx:d.x,cy:d.y,r:10,'data-strokes':d.strokes.join(' '),'data-key':`${curChar}${d.strokes[0]}`}));
  }
